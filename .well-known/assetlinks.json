@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.smtvurdu.app",
+        "sha256_cert_fingerprints": ["0D:DE:BF:ED:69:B7:39:BC:29:D2:05:0F:05:91:79:2F:AE:11:C4:CB:7F:25:8B:E0:EA:F5:A3:B2:FA:2D:3C:D3"]
+      }
+    }]
