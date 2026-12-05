@@ -508,7 +508,6 @@
   (async function(){
     const grid       = document.getElementById('series-list');
     const gridMore   = document.getElementById('series-list-more');
-    const adWrap     = document.getElementById('mgidAd');
     const skeleton   = document.getElementById('skeleton');
     const empty      = document.getElementById('series-empty');
     const dubbedBtn  = document.getElementById('dubbedBtn');
@@ -539,22 +538,6 @@
     skeleton.style.display = 'none';
     grid.style.display = 'grid';
 
-    /* ── Ad placement helpers ──
-       The ad sits between two grids. The first grid holds the first row(s) of posters
-       (at least 4, rounded up to a full row), the second grid holds the rest.
-       If a list has 4 or fewer posters, the second grid is empty and the ad appears
-       right below the last poster. */
-    function gridCols() {
-      if (window.matchMedia('(min-width:1060px)').matches) return 5;
-      if (window.matchMedia('(min-width:820px)').matches)  return 4;
-      if (window.matchMedia('(min-width:560px)').matches)  return 3;
-      return 2;
-    }
-    function adAfterCount() {
-      const c = gridCols();
-      return Math.ceil(4 / c) * c;
-    }
-    function showAd(on) { adWrap.classList.toggle('pending', !on); }
 
     /* ── Render ── */
     function render() {
@@ -579,14 +562,13 @@
         grid.style.display = 'none';
         gridMore.innerHTML = '';
         gridMore.style.display = 'none';
-        showAd(false);
         empty.classList.add('visible');
         return;
       }
 
       empty.classList.remove('visible');
       grid.style.display = 'grid';
-      showAd(true);
+      
 
       // Badge only for subtitle mode
       const showBadge = currentFilter.type === 'sub';
@@ -612,13 +594,9 @@
         </a>`;
       };
 
-      const splitAt = adAfterCount();
-      const firstPart = filtered.slice(0, splitAt);
-      const restPart  = filtered.slice(splitAt);
-
-      grid.innerHTML = firstPart.map((s, i) => cardHtml(s, i)).join('');
-      gridMore.innerHTML = restPart.map((s, i) => cardHtml(s, i + splitAt)).join('');
-      gridMore.style.display = restPart.length ? 'grid' : 'none';
+      grid.innerHTML = filtered.map((s, i) => cardHtml(s, i)).join('');
+gridMore.innerHTML = '';
+gridMore.style.display = 'none';
 
       /* Stagger-on-scroll via IntersectionObserver */
       const cards = [
@@ -638,13 +616,6 @@
     }
 
     render();
-
-    // If the number of columns changes (rotation / resize), re-split so the ad stays after a full row
-    let lastCols = gridCols();
-    window.addEventListener('resize', () => {
-      const c = gridCols();
-      if (c !== lastCols) { lastCols = c; render(); }
-    });
 
     /* ── Filter buttons ── */
     dubbedBtn.onclick = () => {
