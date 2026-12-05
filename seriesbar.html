@@ -250,14 +250,6 @@
     @media(min-width:820px)  { .series-grid{grid-template-columns:repeat(4,1fr);} }
     @media(min-width:1060px) { .series-grid{grid-template-columns:repeat(5,1fr);} }
 
-    /* ══ MGID AD — light card so the widget's dark text stays readable on the dark theme ══ */
-    .mgid-ad-wrap {
-      margin:16px 0; padding:8px;
-      background:#fff; border-radius:12px;
-      min-height:250px; overflow:hidden;
-      transition:opacity 0.3s ease;
-    }
-    .mgid-ad-wrap.pending { height:0; min-height:0; padding:0; margin:0; opacity:0; pointer-events:none; }
 
     /* ══ SERIES CARD ══ */
     .series-card {
@@ -425,9 +417,6 @@
       .filter-btn { font-size:13px; padding:10px 20px; }
     }
   </style>
-
-  <!-- MGID loader - only once per page -->
-  <script src="https://jsc.mgid.com/site/1114960.js" async></script>
 </head>
 
 <body>
@@ -500,11 +489,6 @@
     <!-- Grid: first posters (JS fills this) -->
     <div id="series-list" class="series-grid" style="display:none;"></div>
 
-    <!-- MGID AD (Under Article widget) - stays in place; JS shows/hides it, never reloads it -->
-    <div class="mgid-ad-wrap pending" id="mgidAd">
-      <div data-type="_mgwidget" data-widget-id="2091651"></div>
-      <script>(function(w,q){w[q]=w[q]||[];w[q].push(["_mgc.load"])})(window,"_mgq");</script>
-    </div>
 
     <!-- Grid: remaining posters (below the ad) -->
     <div id="series-list-more" class="series-grid" style="display:none;"></div>
