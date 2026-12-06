@@ -1,3 +1,4 @@
+
 // getlink.js - PAGE 1 of the two-page getlink flow
 // Stage 1: mandatory ad-gate popup (must CLICK the ad, leave the tab, and return)
 // Stage 2: 10 second timer
@@ -25,6 +26,7 @@
 
   // Carry the same params forward to page 2
   var carryQS = '';
+
   if (movieSlug) {
     carryQS = 'movie=' + encodeURIComponent(movieSlug);
   } else if (series && ep) {
@@ -47,10 +49,12 @@
   var timerDone = false;
 
   // ── SHARED POPUP AD ROTATION (3-ad cycle, synced across page 1 & 2) ──
-  // 1: direct link A (Adsterra) | 2: direct link B (Monetag) | 3: direct link C (Hilltop) - then repeats.
+  // 1: direct link A | 2: direct link B
   function renderPopupAd() {
     if (!gateSlot) return;
+
     var count = 1;
+
     try {
       count = parseInt(localStorage.getItem('gl_popup_ad_seq') || '0', 10) + 1;
       localStorage.setItem('gl_popup_ad_seq', String(count));
@@ -66,27 +70,45 @@
 
   renderPopupAd();
 
-  // ── STAGE 1: AD GATE ─────────────────────────────
+  // ── STAGE 1: AD GATE AND RETURN DETECTION ─────────
+
   var adClicked = false;
   var hasLeft = false;
   var gateResolved = false;
+  var timerStarted = false;
 
-  function closeAdGate() {
-    if (gateResolved) return;
-    gateResolved = true;
-    if (adGate) adGate.classList.add('gl-hidden');
-    document.body.classList.remove('gl-locked');
+  // Save state for this exact Get Link URL
+  var stateKey = 'smtv_getlink_state_' + location.pathname + location.search;
 
-    if (typeof gtag !== 'undefined') {
-      gtag('event', 'getlink_gate_verified', { episode: trackLabel, page: 1 });
-    }
-
-    startTimer();
+  function saveState() {
+    try {
+      sessionStorage.setItem(stateKey, JSON.stringify({
+        clicked: adClicked,
+        left: hasLeft
+      }));
+    } catch (e) {}
   }
 
+  function restoreState() {
+    try {
+      var saved = sessionStorage.getItem(stateKey);
+
+      if (saved) {
+        var state = JSON.parse(saved);
+        adClicked = state.clicked === true;
+        hasLeft = state.left === true;
+      }
+    } catch (e) {}
+  }
+
+  restoreState();
+
+  // Record the popup ad click
   function markAdClicked() {
     if (gateResolved) return;
+
     adClicked = true;
+    saveState();
   }
 
   if (gateSlot) {
@@ -94,62 +116,105 @@
     gateSlot.addEventListener('touchend', markAdClicked, true);
   }
 
-  function markLeft() {
+  // Detect navigation away from the Get Link page
+  window.addEventListener('pagehide', function () {
     if (!gateResolved && adClicked) {
       hasLeft = true;
+      saveState();
     }
-  }
+  });
 
-  function tryResolve() {
-    if (!gateResolved && adClicked && hasLeft) {
-      closeAdGate();
-    }
-  }
-
+  // Detect when the page becomes hidden
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') {
-      markLeft();
+      if (!gateResolved && adClicked) {
+        hasLeft = true;
+        saveState();
+      }
     } else {
       tryResolve();
     }
   });
 
-  window.addEventListener('blur', function () {
-    try {
-      var ae = document.activeElement;
-      if (gateSlot && ae && ae.tagName === 'IFRAME' && gateSlot.contains(ae)) {
-        markAdClicked();
-      }
-    } catch (e) {}
-    markLeft();
+  // Detect return to the original page
+  window.addEventListener('pageshow', function () {
+    restoreState();
+    tryResolve();
   });
 
   window.addEventListener('focus', tryResolve);
 
+  function tryResolve() {
+    if (gateResolved || !adClicked || !hasLeft) return;
+
+    closeAdGate();
+  }
+
+  function closeAdGate() {
+    if (gateResolved) return;
+
+    gateResolved = true;
+
+    try {
+      sessionStorage.removeItem(stateKey);
+    } catch (e) {}
+
+    if (adGate) adGate.classList.add('gl-hidden');
+    document.body.classList.remove('gl-locked');
+
+    if (typeof gtag !== 'undefined') {
+      gtag('event', 'getlink_gate_verified', {
+        episode: trackLabel,
+        page: 1
+      });
+    }
+
+    startTimerOnce();
+  }
+
+  // Prevent multiple countdowns
+  function startTimerOnce() {
+    if (timerStarted) return;
+
+    timerStarted = true;
+    startTimer();
+  }
+
   // ── STAGE 2: 10 SECOND TIMER ──────────────────────
+
   function startTimer() {
     var seconds = 10;
-    if (timerWidget) timerWidget.textContent = '⏳ Please wait ' + seconds + ' seconds...';
+
+    if (timerWidget) {
+      timerWidget.textContent = '⏳ Please wait ' + seconds + ' seconds...';
+    }
 
     var interval = setInterval(function () {
       seconds--;
+
       if (seconds <= 0) {
         clearInterval(interval);
         timerDone = true;
+
         if (timerWidget) {
           timerWidget.textContent = '✅ Verified! Scroll down to continue.';
           timerWidget.classList.add('gl-timer-ready');
         }
+
         unlockContinueButton();
+
       } else if (timerWidget) {
         timerWidget.textContent = '⏳ Please wait ' + seconds + ' seconds...';
       }
+
     }, 1000);
   }
 
   // ── STAGE 3: UNLOCK CONTINUE -> PAGE 2 ───────────
+
   function unlockContinueButton() {
     if (!continueBtn) return;
+
     continueBtn.href = nextPageUrl;
     continueBtn.textContent = '➡️ Continue';
     continueBtn.classList.add('gl-ready');
@@ -161,9 +226,13 @@
         e.preventDefault();
         return;
       }
+
       if (typeof gtag !== 'undefined') {
-        gtag('event', 'getlink_continue_click', { episode: trackLabel });
+        gtag('event', 'getlink_continue_click', {
+          episode: trackLabel
+        });
       }
     });
   }
+
 })();
