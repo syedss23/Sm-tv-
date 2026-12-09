@@ -5,8 +5,8 @@
     "day": "Wednesday",
     "time": false,
     "type": "💬 Subtitled",
-    "live": false,
-    "countdown": "2026-12-09T23:30:00"
+    "live": true,
+    "countdown": "2026-12-08T23:30:00"
   },
    {
     "title": "Kurulus Orhan Episode 1",
