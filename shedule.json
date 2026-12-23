@@ -5,16 +5,16 @@
     "day": "Wednesday",
     "time": false,
     "type": "💬 Subtitled",
-    "live": false,
+    "live": true,
     "countdown": "2026-12-23T23:30:00"
   },
    {
-    "title": "Kurulus Orhan Episode 1",
+    "title": "Kurulus Orhan Episode 2",
     "poster": "assets/posters/orhan.jpg",
     "day": false,
     "time": false,
     "type": "🎧 Dubbed",
-    "live": true,
-    "countdown": "2026-12-21T23:30:00"
+    "live": false,
+    "countdown": "2026-12-24T23:30:00"
    }
 ]
