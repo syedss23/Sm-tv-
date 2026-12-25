@@ -1,15 +1,15 @@
 [
   {
-    "title": "Sultan Mehmet Fatih Bolum 96",
+    "title": "Sultan Mehmet Fatih Bolum 97",
     "poster": "assets/posters/mehmet_fatih.jpg",
     "day": "Wednesday",
     "time": false,
     "type": "💬 Subtitled",
-    "live": true,
-    "countdown": "2026-12-23T23:30:00"
+    "live": false,
+    "countdown": "2026-12-30T23:30:00"
   },
    {
-    "title": "Kurulus Orhan Episode 2",
+    "title": "Kurulus Orhan Episode 3",
     "poster": "assets/posters/orhan.jpg",
     "day": false,
     "time": false,
