@@ -1,8 +1,11 @@
 (function () {
-  var app = location.search.includes('app=1');
+  var app = location.search.includes('app=1') ||
+            document.referrer.startsWith('android-app://') ||
+            matchMedia('(display-mode: standalone)').matches;
   try {
-    if (app) localStorage.setItem('isApp', '1');
-    app = app || localStorage.getItem('isApp') === '1';
+    localStorage.removeItem('isApp'); // clears the old setting
+    if (app) sessionStorage.setItem('isApp', '1');
+    app = app || sessionStorage.getItem('isApp') === '1';
   } catch (e) {}
   window.IS_APP = app;
   if (!app) return;
