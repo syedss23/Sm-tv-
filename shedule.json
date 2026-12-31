@@ -1,20 +1,20 @@
 [
   {
-    "title": "Sultan Mehmet Fatih Bolum 97",
+    "title": "Sultan Mehmet Fatih Bolum 98",
     "poster": "assets/posters/mehmet_fatih.jpg",
     "day": "Wednesday",
     "time": false,
     "type": "💬 Subtitled",
-    "live": true,
-    "countdown": "2026-12-30T16:30:00"
+    "live": false,
+    "countdown": "2027-01-06T16:30:00"
   },
    {
-    "title": "Kurulus Orhan Episode 6",
+    "title": "Kurulus Orhan Episode 7",
     "poster": "assets/posters/orhan.jpg",
     "day": false,
     "time": false,
     "type": "🎧 Dubbed",
-    "live": true,
-    "countdown": "2026-12-30T20:30:00"
+    "live": false,
+    "countdown": "2027-01-01T20:30:00"
    }
 ]
